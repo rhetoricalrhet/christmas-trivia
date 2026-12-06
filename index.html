@@ -104,6 +104,23 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
 .fan .ray{transform-box:fill-box;transform-origin:center;animation:ray 3.2s ease-in-out infinite;opacity:0}
 @keyframes ray{0%,60%,100%{opacity:0;transform:scale(.6)}75%{opacity:1;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.fan .orn,.fan .star,.fan .ray,.rev .ch.ok.flip{animation:none}.fan .ray{opacity:0}#snow{display:none}}
+/* title sky: moon + sleigh flying past */
+.sky{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.moon{position:absolute;top:7%;right:7%;width:clamp(70px,15vmin,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbe9 0%,#fbefc4 45%,#ecd590 100%);box-shadow:0 0 40px 10px rgba(251,239,196,.28),0 0 120px 40px rgba(251,239,196,.10);opacity:.92}
+.moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 64% 60%,rgba(200,170,90,.35) 0 9%,transparent 10%),radial-gradient(circle at 34% 68%,rgba(200,170,90,.25) 0 6%,transparent 7%),radial-gradient(circle at 58% 28%,rgba(200,170,90,.22) 0 5%,transparent 6%)}
+.sleigh{position:absolute;width:clamp(200px,32vw,560px);left:-40%;top:40%;animation:fly 15s linear 1s infinite;filter:drop-shadow(0 0 3px rgba(242,193,78,.85)) drop-shadow(0 0 10px rgba(242,193,78,.35))}
+.sleigh svg{display:block;width:100%;height:auto;overflow:visible}
+.sleigh .sil{fill:#06190f;stroke:#06190f}
+.sleigh .trail{position:absolute;right:95%;top:62%;width:70%;height:clamp(3px,.5vmin,6px);border-radius:3px;background:linear-gradient(90deg,transparent,rgba(242,193,78,.25) 40%,rgba(255,236,170,.9));filter:blur(.5px)}
+.sleigh .trail::after{content:"";position:absolute;inset:-6px 0;background:radial-gradient(circle,#fff6d0 0 1.5px,transparent 2.5px) 0 0/22px 14px,radial-gradient(circle,#f2c14e 0 1px,transparent 2px) 11px 7px/22px 14px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000);animation:glint .5s steps(2) infinite}
+@keyframes glint{50%{opacity:.35}}
+@keyframes fly{0%{left:-40%;top:42%;transform:rotate(-4deg)}30%{top:26%}55%{left:104%;top:5%;transform:rotate(-9deg)}100%{left:104%;top:5%}}
+.sleigh .lb{opacity:0}
+.sleigh .la{animation:gal .32s steps(1) infinite}.sleigh .lb{animation:gal .32s steps(1) infinite reverse}
+@keyframes gal{0%{opacity:1}50%{opacity:0}}
+@media (max-width:700px){.moon{top:2%;right:4%;width:56px}.sleigh{width:58vw}@keyframes fly{0%{left:-70%;top:30%;transform:rotate(-4deg)}55%{left:104%;top:1%;transform:rotate(-9deg)}100%{left:104%;top:1%}}}
+@media (max-height:520px) and (orientation:landscape){.moon{top:4%;width:64px}.sleigh{width:28vw}@keyframes fly{0%{left:-40%;top:14%;transform:rotate(-3deg)}55%{left:104%;top:0%;transform:rotate(-6deg)}100%{left:104%;top:0%}}}
+@media (prefers-reduced-motion:reduce){.sleigh{display:none}}
 /* countdown ring */
 .tmr{display:inline-flex;align-items:center;gap:.4em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.12em .75em .12em .22em;font:800 clamp(13px,2vmin,26px) Outfit,sans-serif;min-height:36px;color:var(--ink);cursor:pointer}
 .tmr svg{width:1.6em;height:1.6em;transform:rotate(-90deg);flex:none}
@@ -343,6 +360,7 @@ function toggleTimer(){
   show();
   tm=setInterval(()=>{left--;show();if(left<=5&&left>0){b.classList.add('low');tick();}if(left<=0){stopTimer();b.className='tmr done';buzz();}},1000);
 }
+const SKY='<div class="sky" aria-hidden="true"><div class="moon"></div><div class="sleigh"><i class="trail"></i><svg viewBox="-6 -10 236 46" aria-hidden="true"><g class="sil"><path d="M2 14 L40 14 Q45 14 44 19 L42 24 L7 24 Q2 24 2 20 Z"/><path d="M2 15 L-1 4 Q-1 1 2 1.5 L8 3 L8 15 Z"/><circle cx="12" cy="8" r="5.5"/><ellipse cx="22" cy="10" rx="6" ry="5.5"/><circle cx="23" cy="3" r="3.6"/><path d="M19.5 1.5 L26.5 1 L30 -3.5 Z"/><circle cx="30.3" cy="-3.6" r="1.3"/><path d="M24 9 L30 8" fill="none" stroke-width="1.6" stroke-linecap="round"/><g fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M-3 30 L44 30 Q51 30 51 24 M10 24 L10 30 M35 24 L35 30"/></g><path d="M30 9 Q48 15 63 17 L216 17" fill="none" stroke-width=".8"/><use href="#rd" x="56"/><use href="#rd" x="96"/><use href="#rd" x="136"/><use href="#rd" x="176"/></g><defs><g id="rd"><g class="deer"><ellipse cx="18" cy="18" rx="12" ry="5.5"/><path d="M25 15 L32 5 L36 7 L30 19 Z"/><path d="M31 5 Q35 2.5 40 5.5 L42 7.5 Q38 9 33 8.5 Z"/><path d="M5 15 L1 12 L3 17 Z"/><g fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M33 4 L30 -4 M31 -1 L27 -3 M30.5 -2.5 L31 -7 M35 3.5 L37 -4 M36 -1 L40 -3"/></g><g class="la" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M26 21 L34 27 M23.5 22 L31 29 M10 21 L2 26 M12.5 22 L5 29"/></g><g class="lb" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M26 21 L27 30 M23.5 22 L22 30 M10 21 L12 30 M12.5 22 L9 30"/></g></g></g></defs></svg></div></div>';
 const snow=document.createElement('canvas');snow.id='snow';snow.setAttribute('aria-hidden','true');
 let flakes=[],snowOn=false,snowRAF=0;
 function sizeSnow(){const d=Math.min(2,devicePixelRatio||1),W=stage.clientWidth,H=stage.clientHeight;snow.width=W*d;snow.height=H*d;snow.getContext('2d').setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(90,W/14));flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,v:.25+Math.random()*.7,w:Math.random()*6.28}));}
@@ -400,6 +418,7 @@ function render(){
   stopTimer();
   stage.innerHTML=`<div class="slide">${h}</div>`;
   stage.prepend(snow);
+  if(s.t==='title')snow.insertAdjacentHTML('afterend',SKY);
   setSnow(['title','round','final','end'].includes(s.t));
   if(rev&&justRevealed){const ok=stage.querySelector('.ch.ok');if(ok){ok.classList.add('flip');setTimeout(()=>{burst(ok);chime();},260);}const big=stage.querySelector('.numbox .big');if(big)setTimeout(()=>countUp(big),150);}
   justRevealed=false;
