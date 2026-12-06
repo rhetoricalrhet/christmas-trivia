@@ -78,6 +78,8 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
 .rev .numbox .hint{display:none}
 .story{display:none;margin:clamp(14px,3vmin,40px) auto 0;max-width:1200px;background:rgba(0,0,0,.22);border-left:6px solid var(--squash);border-radius:12px;padding:clamp(12px,2.2vmin,28px) clamp(16px,3vmin,38px);font-size:clamp(16px,2.7vmin,36px);line-height:1.38}
 .story strong{color:var(--gold)}
+.story .cite{display:block;margin-top:.5em;font-size:.72em;color:var(--mute)}
+.story .cite a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:4px 0}
 .rev .story{display:block;animation:in .5s .15s ease both}
 .press{text-align:center;margin-top:clamp(10px,2.4vmin,28px);color:var(--mute);font-size:clamp(13px,1.8vmin,22px)}
 .rev .press{visibility:hidden}
@@ -210,7 +212,7 @@ const S=[
 {t:'round',n:1,h:'Where Christmas Came From',p:'Before the tinsel'},
 {t:'q',q:'The earliest record of Christmas on December 25 comes from Rome. What year?',c:['1 AD','336 AD','800 AD','1066 AD'],a:1,s:'A Roman almanac called the <strong>Chronograph of 354</strong> records a Nativity feast on December 25 in the year <strong>336</strong>. The Bible itself never gives a date.'},
 {t:'q',q:'What does the X in “Xmas” actually stand for?',c:['The Roman numeral 10','The Greek letter chi','A cross shape','1970s ad shorthand'],a:1,s:'<strong>Chi (Χ)</strong> is the first letter of <em>Christos</em>, Greek for Christ. Christians used it as shorthand for centuries, and English writers were using “X’temmas” by <strong>1551</strong>. Nobody was crossing Christ out.'},
-{t:'q',q:'How many wise men does the Bible say visited Jesus?',c:['Two','Three','Twelve','It never says'],a:3,s:'<strong>It never says.</strong> Matthew mentions <strong>three gifts</strong>: gold, frankincense and myrrh. People assumed one gift per visitor, and the number stuck.'},
+{t:'q',q:'How many wise men does the Bible say visited Jesus?',c:['Two','Three','Twelve','It never says'],a:3,s:'<strong>It never says.</strong> Matthew mentions <strong>three gifts</strong>: gold, frankincense and myrrh. People assumed one gift per visitor, and the number stuck.<span class="cite">Sources: <a href="https://www.britannica.com/topic/Magi" target="_blank" rel="noopener">Britannica</a> · <a href="https://www.nationalgeographic.com/culture/article/three-kings-magi-epiphany" target="_blank" rel="noopener">National Geographic</a> · <a href="https://www.nga.gov/features/rubens-magi/biblical-magi.html" target="_blank" rel="noopener">National Gallery of Art</a></span>'},
 {t:'q',kid:true,q:'The real Saint Nicholas lived in which modern-day country?',c:['Finland','The North Pole','Turkey','The Netherlands'],a:2,s:'He was a bishop in <strong>Myra, in today’s Turkey</strong>, in the 300s. In 1087, sailors from <strong>Bari, Italy</strong> took his bones home with them, and most are still there.'},
 {t:'q',q:'Which president signed Christmas into law as a federal holiday?',c:['George Washington','Abraham Lincoln','Ulysses S. Grant','Franklin D. Roosevelt'],a:2,s:'<strong>Grant</strong> signed it on <strong>June 28, 1870</strong>, along with New Year’s, the Fourth of July and Thanksgiving, partly to give a country fresh from civil war some shared holidays.'},
 
@@ -352,7 +354,7 @@ document.getElementById('bNext').addEventListener('click',next);
 document.getElementById('bPrev').addEventListener('click',prev);
 document.getElementById('bFull').addEventListener('click',full);
 document.getElementById('bNotes').addEventListener('click',toggleNotes);
-stage.addEventListener('click',next);
+stage.addEventListener('click',e=>{if(e.target.closest('a'))return;next();});
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'){e.preventDefault();next();}
