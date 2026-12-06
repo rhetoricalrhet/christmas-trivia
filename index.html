@@ -118,7 +118,7 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .team{position:relative}
 .crown{position:absolute;top:-9px;right:10px;width:18px;height:18px;background:var(--gold);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-#bSound[aria-pressed=true],#bMusic[aria-pressed=true]{background:rgba(242,193,78,.18);border-color:rgba(242,193,78,.55)}
+#bSound[aria-pressed=true]{background:rgba(242,193,78,.18);border-color:rgba(242,193,78,.55)}
 @media (prefers-reduced-motion:reduce){.tmr.low,.tmr.done{animation:none}}
 /* scoreboard */
 body.noteams .board{display:none}
@@ -146,7 +146,7 @@ body.noteams .board{display:none}
  #stage{overflow-y:auto;align-items:flex-start;padding:18px 16px}
  .slide{margin:auto 0}
  .top{padding:8px 10px}
- .top .tag,#bFull,#bSound,#bMusic,.chip .k{display:none}
+ .top .tag,#bFull,#bSound,.chip .k{display:none}
  .top .ctl{width:100%;flex-wrap:nowrap;gap:6px}
  .chip{flex:1 1 0;padding:6px 8px;min-height:40px;font-size:14px;white-space:nowrap}
  h1{font-size:34px}h2{font-size:26px}
@@ -217,7 +217,6 @@ body.noteams .board{display:none}
       <button class="chip" id="bNext" aria-label="Next or reveal">Next ▶</button>
       <button class="chip" id="bFull">Full screen<span class="k"> (F)</span></button>
       <button class="chip" id="bSound" aria-pressed="false">Sound<span class="k"> (M)</span></button>
-      <button class="chip" id="bMusic" aria-pressed="false">Music<span class="k"> (B)</span></button>
       <button class="chip" id="bTeams" aria-pressed="true">Teams<span class="k"> (T)</span></button>
       <button class="chip" id="bNotes">Host key<span class="k"> (H)</span></button>
     </span>
@@ -332,30 +331,9 @@ function tick(){tone(1250,0,.06,'square',.035);}
 function buzz(){tone(233,0,.38,'sawtooth',.07);tone(175,.2,.55,'sawtooth',.07);}
 function drumroll(ms){const n=Math.floor(ms/45);for(let i=0;i<n;i++)noise(i*.045,.06,260+Math.random()*80,.10+.12*(i/n),1.2);noise(ms/1000,.5,140,.35,.8);tone(98,ms/1000,.5,'triangle',.18);}
 function setSound(on){soundOn=on;try{localStorage.setItem('xm-sound',on?'1':'0')}catch(e){}document.getElementById('bSound').setAttribute('aria-pressed',String(on));if(on){actx();tone(1568,0,.25,'sine',.08);}}
-/* background music: public-domain carols on a music box, generated live */
-const G4=67,A4=69,B4=71,C5=72,D5=74,D4=62,E4=64,F4s=66;
-const SONGS=[
- [[B4,1],[B4,1],[B4,2],[B4,1],[B4,1],[B4,2],[B4,1],[D5,1],[G4,1.5],[A4,.5],[B4,4],[C5,1],[C5,1],[C5,1.5],[C5,.5],[C5,1],[B4,1],[B4,1],[B4,.5],[B4,.5],[B4,1],[A4,1],[A4,1],[B4,1],[A4,2],[D5,2],
-  [B4,1],[B4,1],[B4,2],[B4,1],[B4,1],[B4,2],[B4,1],[D5,1],[G4,1.5],[A4,.5],[B4,4],[C5,1],[C5,1],[C5,1.5],[C5,.5],[C5,1],[B4,1],[B4,1],[B4,.5],[B4,.5],[D5,1],[D5,1],[C5,1],[A4,1],[G4,4]],
- [[D5,1.5],[C5,.5],[B4,1],[A4,1],[G4,1],[A4,1],[B4,1],[G4,1],[A4,.5],[B4,.5],[C5,.5],[A4,.5],[B4,1.5],[A4,.5],[G4,1],[F4s,1],[G4,2],
-  [D5,1.5],[C5,.5],[B4,1],[A4,1],[G4,1],[A4,1],[B4,1],[G4,1],[A4,.5],[B4,.5],[C5,.5],[A4,.5],[B4,1.5],[A4,.5],[G4,1],[F4s,1],[G4,2]],
- [[D4,1],[G4,1],[G4,.5],[A4,.5],[G4,.5],[F4s,.5],[E4,1],[E4,1],[E4,1],[A4,1],[A4,.5],[B4,.5],[A4,.5],[G4,.5],[F4s,1],[D4,1],[D4,1],[B4,1],[B4,.5],[C5,.5],[B4,.5],[A4,.5],[G4,1],[E4,1],[D4,.5],[D4,.5],[E4,1],[A4,1],[F4s,1],[G4,3]]
-];
-let musicOn=false,mGain=null,mTimer=null,mSong=0,mNote=0,mNext=0;const BEAT=0.42;
-function boxNote(a,midi,t,len){const f=440*Math.pow(2,(midi-69)/12);[[1,1,1.8],[2,.35,.7],[3,.12,.4]].forEach(([m,v,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+Math.min(d,len+1.2));o.connect(g).connect(mGain);o.start(t);o.stop(t+d+.05);});}
-function musicTick(){const a=ac;if(!a||!musicOn)return;while(mNext<a.currentTime+0.35){const song=SONGS[mSong];if(mNote>=song.length){mSong=(mSong+1)%SONGS.length;mNote=0;mNext+=BEAT*2;continue;}const [n,b]=song[mNote++];boxNote(a,n,mNext,b*BEAT);if(b>=2)boxNote(a,n-12,mNext,b*BEAT);mNext+=b*BEAT;}}
-function musicLevel(){if(!mGain||!ac)return;mGain.gain.setTargetAtTime(musicOn?(tm?0.012:0.045):0,ac.currentTime,.25);}
-function setMusic(on){
-  musicOn=on;document.getElementById('bMusic').setAttribute('aria-pressed',String(on));
-  if(on){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){return}
-    if(!mGain){mGain=ac.createGain();mGain.gain.value=0;const dl=ac.createDelay(),fb=ac.createGain();dl.delayTime.value=.27;fb.gain.value=.28;mGain.connect(ac.destination);mGain.connect(dl);dl.connect(fb).connect(dl);dl.connect(ac.destination);}
-    mNext=ac.currentTime+.1;clearInterval(mTimer);mTimer=setInterval(musicTick,100);musicTick();}
-  else{clearInterval(mTimer);mTimer=null;}
-  musicLevel();
-}
 /* optional 15-second countdown */
 const TDUR=15;let tm=null;
-function stopTimer(){clearInterval(tm);tm=null;musicLevel();}
+function stopTimer(){clearInterval(tm);tm=null;}
 function toggleTimer(){
   const b=stage.querySelector('.tmr');if(!b)return;
   const fg=b.querySelector('.tr-fg'),lab=b.querySelector('span');
@@ -363,7 +341,6 @@ function toggleTimer(){
   let left=TDUR;b.className='tmr run';fg.style.transition='none';fg.style.strokeDashoffset=0;void fg.getBoundingClientRect();fg.style.transition='';
   const show=()=>{lab.textContent=left>0?left+'s':'Time’s up';fg.style.strokeDashoffset=(97.4*(1-left/TDUR)).toFixed(1);};
   show();
-  setTimeout(musicLevel,0);
   tm=setInterval(()=>{left--;show();if(left<=5&&left>0){b.classList.add('low');tick();}if(left<=0){stopTimer();b.className='tmr done';buzz();}},1000);
 }
 const snow=document.createElement('canvas');snow.id='snow';snow.setAttribute('aria-hidden','true');
@@ -465,7 +442,7 @@ board.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){teams[
 /* host notes */
 const notes=document.getElementById('notes');
 function drawNotes(){
-  let h='<button class="chip" id="closeN" style="float:right">Close (H)</button><h2>Host answer key</h2><p style="color:var(--mute)">Open this page on your phone to keep the answers handy.</p><p><button class="chip" id="nSound">'+(soundOn?'Sound: on':'Sound: off')+'</button> <button class="chip" id="nMusic">'+(musicOn?'Music: on':'Music: off')+'</button></p><p style="color:var(--mute);font-size:14px">Keys: Space/→ reveal &amp; next · ← back · C timer · M sound · B music · T teams · F full screen · 1–6 score (Shift subtracts)</p>';
+  let h='<button class="chip" id="closeN" style="float:right">Close (H)</button><h2>Host answer key</h2><p style="color:var(--mute)">Open this page on your phone to keep the answers handy.</p><p><button class="chip" id="nSound">'+(soundOn?'Sound: on':'Sound: off')+'</button></p><p style="color:var(--mute);font-size:14px">Keys: Space/→ reveal &amp; next · ← back · C timer · M sound · T teams · F full screen · 1–6 score (Shift subtracts)</p>';
   let open=false;
   S.forEach((s,i)=>{
     if(s.t==='round'||s.t==='final'){if(open)h+='</ol>';h+=`<div class="rh">${s.t==='final'?'Final':'Round '+s.n+': '+s.h}</div><ol start="1">`;open=true;}
@@ -477,7 +454,7 @@ function drawNotes(){
   notes.innerHTML=h;
 }
 function toggleNotes(){notes.classList.toggle('on');if(notes.classList.contains('on'))drawNotes();}
-notes.addEventListener('click',e=>{if(e.target.id==='closeN')toggleNotes();if(e.target.id==='nSound'){setSound(!soundOn);e.target.textContent=soundOn?'Sound: on':'Sound: off';}if(e.target.id==='nMusic'){setMusic(!musicOn);e.target.textContent=musicOn?'Music: on':'Music: off';}});
+notes.addEventListener('click',e=>{if(e.target.id==='closeN')toggleNotes();if(e.target.id==='nSound'){setSound(!soundOn);e.target.textContent=soundOn?'Sound: on':'Sound: off';}});
 
 function full(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();}catch(e){}}
 
@@ -495,7 +472,6 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='t'||e.key==='T')toggleTeams();
   else if(e.key==='c'||e.key==='C')toggleTimer();
   else if(e.key==='m'||e.key==='M')setSound(!soundOn);
-  else if(e.key==='b'||e.key==='B')setMusic(!musicOn);
   else if(showTeams&&/^Digit[1-6]$/.test(e.code)){bump(+e.code.slice(5)-1,e.shiftKey?-1:1);}
 });
 
@@ -503,7 +479,6 @@ function applyTeams(){document.body.classList.toggle('noteams',!showTeams);const
 function toggleTeams(){showTeams=!showTeams;try{localStorage.setItem('xm-teams-on',showTeams?'1':'0')}catch(e){}applyTeams();render();}
 document.getElementById('bTeams').addEventListener('click',toggleTeams);
 document.getElementById('bSound').addEventListener('click',()=>setSound(!soundOn));
-document.getElementById('bMusic').addEventListener('click',()=>setMusic(!musicOn));
 document.getElementById('bSound').setAttribute('aria-pressed',String(soundOn));
 applyTeams();drawBoard();render();
 }
