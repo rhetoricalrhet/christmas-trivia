@@ -88,6 +88,8 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
 .rule .big{font-size:1.5em;color:var(--gold);display:block;margin-bottom:.15em}
 .rnum{font-family:"Bowlby One",sans-serif;color:var(--gold);font-size:clamp(20px,4vmin,54px)}
 /* scoreboard */
+body.noteams .board{display:none}
+#bTeams[aria-pressed=true]{background:rgba(242,193,78,.18);border-color:rgba(242,193,78,.55)}
 .board{display:flex;gap:clamp(6px,1.2vmin,14px);align-items:stretch;padding:10px max(3vw,14px) 14px;background:rgba(0,0,0,.28);border-top:1px solid rgba(255,255,255,.1);overflow-x:auto}
 .team{flex:1 1 0;min-width:150px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:var(--tile2);border-radius:14px;padding:6px 8px}
 .team input{grid-column:1/-1;background:transparent;border:0;color:var(--mute);font:600 clamp(13px,1.7vmin,20px) Outfit,sans-serif;text-align:center;width:100%;padding:2px}
@@ -111,7 +113,7 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
  #stage{overflow-y:auto;align-items:flex-start;padding:18px 16px}
  .slide{margin:auto 0}
  .top{padding:8px 10px}
- .top .tag,#bFull{display:none}
+ .top .tag,#bFull,.chip .k{display:none}
  .top .ctl{width:100%;flex-wrap:nowrap;gap:6px}
  .chip{flex:1 1 0;padding:6px 8px;min-height:40px;font-size:14px;white-space:nowrap}
  h1{font-size:34px}h2{font-size:26px}
@@ -180,8 +182,9 @@ h2{font-size:clamp(30px,6.4vmin,88px)}
     <span class="ctl">
       <button class="chip" id="bPrev" aria-label="Previous">◀ Back</button>
       <button class="chip" id="bNext" aria-label="Next or reveal">Next ▶</button>
-      <button class="chip" id="bFull">Full screen (F)</button>
-      <button class="chip" id="bNotes">Host key (H)</button>
+      <button class="chip" id="bFull">Full screen<span class="k"> (F)</span></button>
+      <button class="chip" id="bTeams" aria-pressed="true">Teams<span class="k"> (T)</span></button>
+      <button class="chip" id="bNotes">Host key<span class="k"> (H)</span></button>
     </span>
   </div>
   <div class="prog"><i id="bar"></i></div>
@@ -257,6 +260,7 @@ const S=[
 
 const stage=document.getElementById('stage');
 let idx=0,rev=false;
+let showTeams=true;try{showTeams=localStorage.getItem('xm-teams-on')!=='0'}catch(e){}
 try{const v=+localStorage.getItem('xm-idx');if(v>0&&v<S.length)idx=v;}catch(e){}
 
 const qNums=[];let qn=0;S.forEach((s,i)=>{if(s.t==='q'||s.t==='num'){qn++;qNums[i]=qn;}});
@@ -269,19 +273,24 @@ function render(){
   }else if(s.t==='intro'){
     h=`<div class="center"><h2>${s.h}</h2><p class="lede">${s.p}</p></div>`;
   }else if(s.t==='rules'){
-    h=`<div class="center"><h2>How to play</h2><div class="rules">
+    h=showTeams?`<div class="center"><h2>How to play</h2><div class="rules">
       <div class="rule"><span class="big">Teams</span>Split into teams and name yourselves below. Talk it out, then lock in one answer.</div>
       <div class="rule"><span class="big">1 point</span>for each correct answer. Questions tagged <span class="pill kid">Kids’ table</span> are for the youngest player on each team.</div>
       <div class="rule"><span class="big">2 points</span>on “closest number” questions go to the team that guesses nearest.</div>
       <div class="rule"><span class="big">The Final</span>Wager any or all of your points on one last question.</div>
+    </div></div>`:`<div class="center"><h2>How to play</h2><div class="rules">
+      <div class="rule"><span class="big">Everyone plays</span>Read the question out loud and let people shout their answers.</div>
+      <div class="rule"><span class="big">Then reveal</span>Tap to show the answer and the story behind it.</div>
+      <div class="rule"><span class="big">Kids’ table</span>Questions tagged <span class="pill kid">Kids’ table</span> go to the youngest players first.</div>
+      <div class="rule"><span class="big">Closest wins</span>On number questions, whoever guesses nearest gets bragging rights.</div>
     </div></div>`;
   }else if(s.t==='round'){
     h=`<div class="hero">${fan('sm')}<div class="rnum">Round ${s.n}</div><h1>${s.h}</h1><p class="lede">${s.p}</p></div>`;
   }else if(s.t==='final'){
-    h=`<div class="hero">${fan('sm')}<div class="rnum">Final Question</div><h1>Place your wagers</h1><p class="lede">Each team secretly writes down how many points they’ll bet, from zero up to everything they have. Get it right, gain it. Get it wrong, lose it. Closest number counts as right.</p></div>`;
+    h=`<div class="hero">${fan('sm')}<div class="rnum">Final Question</div><h1>${showTeams?'Place your wagers':'One last guess'}</h1><p class="lede">${showTeams?'Each team secretly writes down how many points they’ll bet, from zero up to everything they have. Get it right, gain it. Get it wrong, lose it. Closest number counts as right.':'Everyone makes a guess before the reveal. Closest guess wins the night.'}</p></div>`;
   }else if(s.t==='end'){
     const t=teams.slice().sort((a,b)=>b.s-a.s);
-    const w=t.length&&t[0].s>0?`<p class="lede">Champions: <strong style="color:var(--gold)">${esc(t[0].n)}</strong> with ${t[0].s} points</p>`:'';
+    const w=showTeams&&t.length&&t[0].s>0?`<p class="lede">Champions: <strong style="color:var(--gold)">${esc(t[0].n)}</strong> with ${t[0].s} points</p>`:'';
     h=`<div class="hero">${fan()}<h1>One more question</h1>${w}<p class="lede" style="font-size:clamp(20px,3.8vmin,52px);color:var(--ink)">Around the table: what’s a Christmas memory you’d keep if you could only keep one?</p></div>`;
   }else if(s.t==='q'){
     const r=roundOf(idx);
@@ -361,10 +370,14 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();prev();}
   else if(e.key==='f'||e.key==='F')full();
   else if(e.key==='h'||e.key==='H')toggleNotes();
-  else if(/^Digit[1-6]$/.test(e.code)){bump(+e.code.slice(5)-1,e.shiftKey?-1:1);}
+  else if(e.key==='t'||e.key==='T')toggleTeams();
+  else if(showTeams&&/^Digit[1-6]$/.test(e.code)){bump(+e.code.slice(5)-1,e.shiftKey?-1:1);}
 });
 
-drawBoard();render();
+function applyTeams(){document.body.classList.toggle('noteams',!showTeams);const b=document.getElementById('bTeams');b.setAttribute('aria-pressed',String(showTeams));b.title=showTeams?'Hide the scoreboard':'Show the scoreboard';}
+function toggleTeams(){showTeams=!showTeams;try{localStorage.setItem('xm-teams-on',showTeams?'1':'0')}catch(e){}applyTeams();render();}
+document.getElementById('bTeams').addEventListener('click',toggleTeams);
+applyTeams();drawBoard();render();
 }
 </script>
 </body>
